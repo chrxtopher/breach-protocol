@@ -21,23 +21,27 @@ def generate_sequences(
         RuntimeError: [if no fair set of sequences is found in 100 attempts]
     """
 
-    path = trace_path(matrix, path_length)
-    path_codes = [matrix.get_cell(row, col) for row, col in path]
-    sequence_lengths = assign_sequence_lengths(
-        path_length, sequence_count, max_length, min_shared
-    )
-    sequences_to_convert = assign_coordinate_indices_to_sequences(
-        path_length, sequence_lengths
-    )
+    for _ in range(100):
+        path = trace_path(matrix, path_length)
+        path_codes = [matrix.get_cell(row, col) for row, col in path]
+        sequence_lengths = assign_sequence_lengths(
+            path_length, sequence_count, max_length, min_shared
+        )
+        sequences_to_convert = assign_coordinate_indices_to_sequences(
+            path_length, sequence_lengths
+        )
 
-    # convert all indices to their corresponding hex codes
-    sequences = [
-        [path_codes[coordinate_index] for coordinate_index in sequence]
-        for sequence in sequences_to_convert
-    ]
+        # convert all indices to their corresponding hex codes
+        sequences = [
+            [path_codes[coordinate_index] for coordinate_index in sequence]
+            for sequence in sequences_to_convert
+        ]
 
-    # sorting sequences by length places shorter sequences before longer ones
-    return sorted(sequences, key=len)
+        if sequences_are_fair(sequences):
+            # sorting sequences by length places shorter sequences before longer ones
+            return sorted(sequences, key=len)
+
+    raise RuntimeError("Could not build fair sequences in 100 attempts")
 
 
 def trace_path(matrix: Matrix, path_length: int) -> list[tuple[int, int]]:
@@ -199,7 +203,8 @@ def is_sequence_complete(buffer_contents: list[str], sequence: list[str]) -> boo
     """Determines if all codes within a target sequence have been selected.
 
     Returns:
-        bool -- True if all codes within a target sequence have been selected, False otherwise
+        bool -- True if all codes in the target sequence have been matched to the
+        buffer contents, False otherwise
     """
 
     return sequence_progress(buffer_contents, sequence) == len(sequence)
