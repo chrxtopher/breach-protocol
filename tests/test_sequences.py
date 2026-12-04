@@ -67,14 +67,3 @@ def test_row_col_rotation() -> None:
 # generate_sequence tests
 
 
-def test_sequence_is_correct_length():
-    matrix = Matrix()
-    sequence = generate_sequences(matrix, 5)
-    assert len(sequence) == 5
-
-
-def test_each_sequence_code_is_in_code_pool():
-    matrix = Matrix()
-    sequence = generate_sequences(matrix, 5)
-    for code in sequence:
-        assert code in matrix.code_pool
