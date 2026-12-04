@@ -30,8 +30,8 @@ def test_first_path_code_is_in_row_0() -> None:
     matrix = Matrix()
     path = trace_path(matrix, 5)
 
-    # unpack tuple in position 0 of path
-    assert matrix.get_cell(*path[0]) in matrix.get_row(0)
+    # check the first digit of the first tuple
+    assert path[0][0] == 0
 
 
 def test_each_position_is_inside_grid() -> None:
