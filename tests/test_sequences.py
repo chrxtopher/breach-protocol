@@ -47,13 +47,15 @@ def test_all_positions_are_unique() -> None:
     """Path contains no duplicates"""
     matrix = Matrix()
     path = trace_path(matrix, 5)
+    path2 = trace_path(matrix, (matrix.size * 2))
     assert len(set(path)) == len(path)
+    assert len(set(path2)) == len(path2)
 
 
 def test_row_col_rotation() -> None:
     """Path rotates row/column for each coordinate"""
     matrix = Matrix()
-    path = trace_path(matrix, 5)
+    path = trace_path(matrix, (matrix.size * 2))
 
     # start loop at path[1] and store path[0] as prev
     for i in range(1, len(path)):
