@@ -1,7 +1,13 @@
 import pytest
 
-from engine.sequences import generate_sequences, trace_path
+from engine.sequences import generate_sequences, trace_path, sequences_are_fair
 from engine.matrix import Matrix
+
+
+PATH_LENGTH = 8
+SEQUENCE_COUNT = 3
+MAX_LENGTH = 4
+MIN_SHARED = 1
 
 
 # trace_path tests
@@ -69,3 +75,54 @@ def test_row_col_rotation() -> None:
 # generate_sequence tests
 
 
+def test_returns_correct_number_of_sequences() -> None:
+    """generate_sequences() returns sequence_count sequences"""
+
+    # loop tests 100 random grids to prevent lucky passes
+    for _ in range(100):
+        matrix = Matrix()
+        sequences = generate_sequences(
+            matrix, PATH_LENGTH, SEQUENCE_COUNT, MAX_LENGTH, MIN_SHARED
+        )
+
+        assert len(sequences) == SEQUENCE_COUNT
+
+
+def test_no_sequences_longer_than_max_length() -> None:
+    """Generated sequences are not longer than MAX_LENGTH"""
+
+    # loop tests 100 random grids to prevent lucky passes
+    for _ in range(100):
+        matrix = Matrix()
+        sequences = generate_sequences(
+            matrix, PATH_LENGTH, SEQUENCE_COUNT, MAX_LENGTH, MIN_SHARED
+        )
+
+        for sequence in sequences:
+            assert len(sequence) <= MAX_LENGTH
+
+
+def test_sequences_sorted_shortest_first() -> None:
+    """generated sequences are sorted shortest to longest"""
+
+    current_index = 0
+
+    for _ in range(100):
+        matrix = Matrix()
+        sequences = generate_sequences(
+            matrix, PATH_LENGTH, SEQUENCE_COUNT, MAX_LENGTH, MIN_SHARED
+        )
+
+        assert sequences == sorted(sequences, key=len)
+
+
+def test_sequences_pass_fairness_check() -> None:
+    """Each set of sequences pass sequences_are_fair"""
+
+    # loop tests 100 random grids to prevent lucky passes
+    for _ in range(100):
+        matrix = Matrix()
+        sequences = generate_sequences(
+            matrix, PATH_LENGTH, SEQUENCE_COUNT, MAX_LENGTH, MIN_SHARED
+        )
+        assert sequences_are_fair(sequences)
