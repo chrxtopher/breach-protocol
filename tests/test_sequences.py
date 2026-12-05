@@ -1,8 +1,7 @@
 import pytest
 
-from engine.sequences import generate_sequences, trace_path, sequences_are_fair
 from engine.matrix import Matrix
-
+from engine.sequences import generate_sequences, sequences_are_fair, trace_path
 
 PATH_LENGTH = 8
 SEQUENCE_COUNT = 3
