@@ -105,8 +105,7 @@ def test_no_sequences_longer_than_max_length() -> None:
 def test_sequences_sorted_shortest_first() -> None:
     """generated sequences are sorted shortest to longest"""
 
-    current_index = 0
-
+    # loop tests 100 random grids to prevent lucky passes
     for _ in range(100):
         matrix = Matrix()
         sequences = generate_sequences(
