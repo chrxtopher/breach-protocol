@@ -101,6 +101,22 @@ def test_no_sequences_longer_than_max_length() -> None:
             assert len(sequence) <= MAX_LENGTH
 
 
+def test_every_code_is_in_code_pool() -> None:
+    """Confirm each code in each sequence comes from the code pool used
+        to make the matrix.
+    """
+    matrix = Matrix()
+    sequences = generate_sequences(
+        matrix, PATH_LENGTH, SEQUENCE_COUNT, MAX_LENGTH, MIN_SHARED
+    )
+
+    # loop tests 100 random grids to prevent lucky passes
+    for _ in range(100):
+        for sequence in sequences:
+            for code in sequence:
+                assert code in matrix.code_pool
+
+
 def test_sequences_sorted_shortest_first() -> None:
     """generated sequences are sorted shortest to longest"""
 
