@@ -1,7 +1,12 @@
 import pytest
 
 from engine.matrix import Matrix
-from engine.sequences import generate_sequences, sequences_are_fair, trace_path
+from engine.sequences import (
+    assign_sequence_lengths,
+    generate_sequences,
+    sequences_are_fair,
+    trace_path,
+)
 
 PATH_LENGTH = 8
 SEQUENCE_COUNT = 3
@@ -103,7 +108,7 @@ def test_no_sequences_longer_than_max_length() -> None:
 
 def test_every_code_is_in_code_pool() -> None:
     """Confirm each code in each sequence comes from the code pool used
-        to make the matrix.
+    to make the matrix.
     """
     matrix = Matrix()
     sequences = generate_sequences(
@@ -140,3 +145,48 @@ def test_sequences_pass_fairness_check() -> None:
             matrix, PATH_LENGTH, SEQUENCE_COUNT, MAX_LENGTH, MIN_SHARED
         )
         assert sequences_are_fair(sequences)
+
+
+# assign_sequence_lengths tests
+
+
+def test_error_if_max_length_too_small() -> None:
+    """Error raised if max_length < 2"""
+    with pytest.raises(ValueError):
+        assign_sequence_lengths(PATH_LENGTH, SEQUENCE_COUNT, 1, MIN_SHARED)
+
+
+def test_error_if_max_length_too_large() -> None:
+    """Error raised if max_length >= path_length"""
+    with pytest.raises(ValueError):
+        assign_sequence_lengths(PATH_LENGTH, SEQUENCE_COUNT, 10, MIN_SHARED)
+
+
+def test_error_if_min_shared_less_than_one() -> None:
+    """Error raised if min_shared < 1"""
+    with pytest.raises(ValueError):
+        assign_sequence_lengths(PATH_LENGTH, SEQUENCE_COUNT, MAX_LENGTH, 0)
+
+
+def test_error_if_min_shared_too_large() -> None:
+    """Error raised if min_shared > (sequence_count * max_length) - path_length"""
+    with pytest.raises(ValueError):
+        assign_sequence_lengths(PATH_LENGTH, SEQUENCE_COUNT, MAX_LENGTH, 10)
+
+
+def test_sequence_count_lengths_returned() -> None:
+    """Returns the correct number of sequence lengths"""
+    lengths = assign_sequence_lengths(
+        PATH_LENGTH, SEQUENCE_COUNT, MAX_LENGTH, MIN_SHARED
+    )
+    assert len(lengths) == SEQUENCE_COUNT
+
+
+def test_sequence_lengths_are_suitable() -> None:
+    """First length == max_length, all others are <= max_length"""
+    lengths = assign_sequence_lengths(
+        PATH_LENGTH, SEQUENCE_COUNT, MAX_LENGTH, MIN_SHARED
+    )
+    assert lengths[0] == MAX_LENGTH
+    for length in lengths:
+        assert length <= MAX_LENGTH
