@@ -1,4 +1,5 @@
 import random
+
 from engine.matrix import Matrix
 
 
@@ -98,6 +99,7 @@ def assign_sequence_lengths(
         raise ValueError("min_shared is too high for these sequences")
 
     while True:
+        # ensure at least one sequence has a length of max_length
         lengths = [max_length] + [
             random.randint(2, max_length) for _ in range(sequence_count - 1)
         ]
