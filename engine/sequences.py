@@ -179,10 +179,11 @@ def sequences_are_fair(sequences: list[list[str]]) -> bool:
             if sequence == other_sequence:
                 return False
 
-            if len(other_sequence) > len(sequence):
-                if is_sequence_complete(other_sequence, sequence):
-                    freebie_count += 1
-                    break
+            if len(other_sequence) > len(sequence) and is_sequence_complete(
+                other_sequence, sequence
+            ):
+                freebie_count += 1
+                break
 
     return freebie_count <= 1 and freebie_count < len(sequences) - 1
 
