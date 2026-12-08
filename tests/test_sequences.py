@@ -215,3 +215,42 @@ class TestAssignCoordinateIndicesToSequences:
 
             for index_sequence in index_sequences:
                 assert index_sequence == sorted(index_sequence)
+
+
+# sequences_are_fair tests
+class TestSequencesAreFair:
+    def test_return_false_if_sequences_are_identical(self) -> None:
+        """Not fair if two sequences are identical"""
+
+        sequences = [["A1", "A2", "A3"], ["A1", "A2", "A3"]]
+        assert not sequences_are_fair(sequences)
+
+    def test_return_false_if_one_freebie_with_two_sequences(self) -> None:
+        """Not fair if a freebie is possible with only two sequences"""
+
+        sequences = [["A1", "A3"], ["A1", "A2", "A3"]]
+        assert not sequences_are_fair(sequences)
+
+    def test_return_false_if_two_freebies_with_three_sequences(self) -> None:
+        """Not fair if more than one freebie is possible"""
+
+        sequences = [["A1", "B1"], ["A2", "B2"], ["A1", "A2", "B1", "B2"]]
+        assert not sequences_are_fair(sequences)
+
+    def test_return_true_if_one_freebie_with_three_sequences(self) -> None:
+        """Fair if one freebie is possible with three or more sequences"""
+
+        sequences = [["A1", "A3"], ["A1", "A2", "A3"], ["B1", "B2", "B3"]]
+        assert sequences_are_fair(sequences)
+
+    def test_return_true_if_no_freebies(self) -> None:
+        """Fair if no freebie is possible and no sequences are identical"""
+
+        sequences = [["A1", "A2", "A3"], ["B1", "B2", "B3"]]
+        assert sequences_are_fair(sequences)
+
+    def test_fair_if_codes_are_shared_but_ordered_differently(self) -> None:
+        """Fair if sequences share the same codes but in a different order"""
+
+        sequences = [["A1", "B1", "C1"], ["C1", "A1", "B1"], ["B1", "C1", "A1"]]
+        assert sequences_are_fair(sequences)
