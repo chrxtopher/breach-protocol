@@ -155,7 +155,9 @@ class TestAssignSequenceLengths:
 
         # edge case of max_length == path_length
         with pytest.raises(ValueError):
-            assign_sequence_lengths(PATH_LENGTH, SEQUENCE_COUNT, PATH_LENGTH, MIN_SHARED)
+            assign_sequence_lengths(
+                PATH_LENGTH, SEQUENCE_COUNT, PATH_LENGTH, MIN_SHARED
+            )
 
     def test_error_if_min_shared_less_than_one(self) -> None:
         """Error raised if min_shared < 1"""
