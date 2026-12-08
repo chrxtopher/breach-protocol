@@ -14,7 +14,7 @@ class TestGenerateCodePool:
         assert len(pool) == len(set(pool))
 
     def test_generate_256_codes(self) -> None:
-        """Generate all 2-digit hex codes (0-256 — 00-FF)"""
+        """Generate all 2-digit hex codes (0-255 — 00-FF)"""
         assert len(generate_code_pool(256)) == 256
 
     def test_error_when_generating_257_codes(self) -> None:
