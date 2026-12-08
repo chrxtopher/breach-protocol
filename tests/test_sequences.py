@@ -105,13 +105,14 @@ class TestGenerateSequences:
         """Confirm each code in each sequence comes from the code pool used
         to make the matrix.
         """
-        matrix = Matrix()
-        sequences = generate_sequences(
-            matrix, PATH_LENGTH, SEQUENCE_COUNT, MAX_LENGTH, MIN_SHARED
-        )
 
         # loop tests 100 random grids to prevent lucky passes
         for _ in range(100):
+            matrix = Matrix()
+            sequences = generate_sequences(
+                matrix, PATH_LENGTH, SEQUENCE_COUNT, MAX_LENGTH, MIN_SHARED
+            )
+
             for sequence in sequences:
                 for code in sequence:
                     assert code in matrix.code_pool
