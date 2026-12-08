@@ -5,6 +5,8 @@ from engine.sequences import (
     assign_coordinate_indices_to_sequences,
     assign_sequence_lengths,
     generate_sequences,
+    is_sequence_complete,
+    sequence_progress,
     sequences_are_fair,
     trace_path,
 )
@@ -254,3 +256,62 @@ class TestSequencesAreFair:
 
         sequences = [["A1", "B1", "C1"], ["C1", "A1", "B1"], ["B1", "C1", "A1"]]
         assert sequences_are_fair(sequences)
+
+
+# sequence_progress tests
+class TestSequenceProgress:
+    def test_progress_is_zero_for_empty_buffer(self) -> None:
+        """Progress is 0 when nothing has been selected yet"""
+
+        sequence = ["A1", "A2", "A3", "A4"]
+        buffer = []
+        assert sequence_progress(buffer, sequence) == 0
+
+    def test_progress_counts_partial_match(self) -> None:
+        """Progress goes up by one for each matched code, in order"""
+
+        sequence = ["A1", "A2", "A3", "A4"]
+        buffer = ["A1"]
+        assert sequence_progress(buffer, sequence) == 1
+        buffer.append("A2")
+        assert sequence_progress(buffer, sequence) == 2
+        buffer.append("A3")
+        assert sequence_progress(buffer, sequence) == 3
+
+    def test_progress_skips_junk_codes(self) -> None:
+        """Selected codes the sequence isn't waiting for do not count progress"""
+
+        sequence = ["A1", "A2", "A3", "A4"]
+        buffer = ["A1", "B1", "B2", "A2"]
+        assert sequence_progress(buffer, sequence) == 2
+        buffer.append("B3")
+        assert sequence_progress(buffer, sequence) == 2
+        buffer.append("A3")
+        assert sequence_progress(buffer, sequence) == 3
+
+    def test_progress_only_counts_correct_order(self) -> None:
+        """Only the next code the sequence needs counts; out of order is ignored"""
+
+        sequence = ["A1", "A2", "A3", "A4"]
+        buffer = ["A4", "A3", "A2", "A1"]
+        assert sequence_progress(buffer, sequence) == 1
+        buffer.append("A3")
+        assert sequence_progress(buffer, sequence) == 1
+        buffer.append("A2")
+        assert sequence_progress(buffer, sequence) == 2
+
+    def test_sequence_complete_when_all_codes_match(self) -> None:
+        """Sequence is complete when every code has been matched in order"""
+
+        sequence = ["A1", "A2", "A3", "A4"]
+        buffer = ["A1", "A2", "A3", "A4"]
+        assert is_sequence_complete(buffer, sequence)
+
+    def test_sequence_not_complete_when_partial(self) -> None:
+        """Sequence is not complete while some codes are still unmatched"""
+
+        sequence = ["A1", "A2", "A3", "A4"]
+        buffer = ["A1", "A2"]
+        assert not is_sequence_complete(buffer, sequence)
+        buffer.append("A3")
+        assert not is_sequence_complete(buffer, sequence)
