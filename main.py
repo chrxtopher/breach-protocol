@@ -1,9 +1,9 @@
-import pygame
+from interface.breach_protocol import BreachProtocol
 
 
 def main():
-    pygame.init()
-    print("Breach Protocol")
+    bp = BreachProtocol()
+    bp.run()
 
 
 if __name__ == "__main__":
