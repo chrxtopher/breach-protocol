@@ -43,3 +43,51 @@ class Game:
             settings["max_length"],
             settings["min_shared"],
         )
+
+    def get_available_cells(self) -> list[tuple[int, int]]:
+        """Returns a list of valid cell coordinates that the player can choose from.
+
+        Returns:
+            list[tuple[int, int]]: A list of valid cell coordinates.
+        """
+        available_cells = []
+
+        for i in range(self.matrix.size):
+            cell = (
+                (self.line_index, i)
+                if self.state == "SELECTING"
+                else (i, self.line_index)
+            )
+
+            if cell not in self.used_cells:
+                available_cells.append(cell)
+
+        return available_cells
+
+    def select_cell(self, row: int, col: int) -> None:
+        """Records the player's cell selection to the buffer and used cells.
+
+        Inverts row/column selection and updates the game state.
+
+        Raises:
+            BufferFullError: If the buffer is full.
+            ValueError: If the game state is not "SELECTING", the player cannot select cells.
+            ValueError: If the player's selection has already been used.
+        """
+        if self.state != "SELECTING":
+            raise ValueError("Invalid state - player is not selecting")
+        if (row, col) not in self.get_available_cells():
+            raise ValueError(f"This cell is not available - ({row}, {col})")
+
+        # record the player's selection
+        self.buffer.add(self.matrix.get_cell(row, col))
+        self.used_cells.add((row, col))
+
+        # update line index and invert row/col selection
+        self.line_index = col if self.selecting_row else row
+        self.selecting_row = not self.selecting_row
+
+        self._update_state()
+
+    def _update_state(self) -> None:
+        pass
