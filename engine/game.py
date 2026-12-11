@@ -66,7 +66,6 @@ class Game:
         Inverts row/column selection and updates the game state.
 
         Raises:
-            BufferFullError: If the buffer is full.
             ValueError: If the game state is not "SELECTING", the player cannot select cells.
             ValueError: If the player's selection has already been used.
         """
