@@ -1,5 +1,5 @@
-from engine.matrix import Matrix
 from engine.buffer import Buffer
+from engine.matrix import Matrix
 from engine.sequences import generate_sequences
 
 DIFFICULTIES = {
