@@ -1,0 +1,25 @@
+# window
+WINDOW_WIDTH = 1200
+WINDOW_HEIGHT = 800
+FPS = 60
+
+
+# grid layout
+CELL_SIZE = 60
+LEFT_MARGIN = 60
+TOP_MARGIN = 120
+
+
+# colors (red, green, blue)
+BACKGROUND = (10, 15, 28)
+AVAILABLE_LINE = (140, 120, 65)
+AVAILABLE_CODE = (250, 220, 110)
+NORMAL_LINE = (50, 40, 20)
+NORMAL_CODE = (120, 100, 45)
+USED_LINE = (40, 40, 50)
+USED_CODE = (75, 80, 85)
+
+
+# text
+FONT_NAME = "consolas"
+FONT_SIZE = 28
