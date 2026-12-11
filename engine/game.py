@@ -53,11 +53,7 @@ class Game:
         available_cells = []
 
         for i in range(self.matrix.size):
-            cell = (
-                (self.line_index, i)
-                if self.state == "SELECTING"
-                else (i, self.line_index)
-            )
+            cell = (self.line_index, i) if self.selecting_row else (i, self.line_index)
 
             if cell not in self.used_cells:
                 available_cells.append(cell)
