@@ -2,14 +2,21 @@ import sys
 
 import pygame
 
-class BreachProtocol:
-    def __init__(self):
-        pygame.init()
-        self.clock = pygame.time.Clock()
-        self.screen = pygame.display.set_mode((1200, 800))
-        self.background = (10, 15, 28)
-        pygame.display.set_caption("Breach Protocol")
+from engine.game import Game
+from interface import settings
 
+
+class BreachProtocol:
+    def __init__(self, difficulty: str = "normal") -> None:
+        pygame.init()
+        self.difficulty = difficulty
+        self.clock = pygame.time.Clock()
+        self.screen = pygame.display.set_mode(
+            (settings.WINDOW_WIDTH, settings.WINDOW_HEIGHT)
+        )
+        self.game = Game(difficulty)
+        self.font = pygame.font.SysFont(settings.FONT_NAME, settings.FONT_SIZE)
+        pygame.display.set_caption("Breach Protocol")
 
     def run(self) -> None:
         while True:
@@ -18,7 +25,49 @@ class BreachProtocol:
                     pygame.quit()
                     sys.exit()
 
-            self.screen.fill(self.background)
-
+            self.screen.fill(settings.BACKGROUND)
+            self._draw_grid()
             pygame.display.flip()
-            self.clock.tick(60)
+            self.clock.tick(settings.FPS)
+
+    def _draw_grid(self) -> None:
+        """Draws the 8x8 grid, highlighting cells the player can pick."""
+        available = self.game.get_available_cells()
+
+        for row in range(self.game.matrix.size):
+            for col in range(self.game.matrix.size):
+                cell = (row, col)
+
+                # decide colors for grid line and code font based on availability
+                if cell in available:
+                    line_color, code_color = (
+                        settings.AVAILABLE_LINE,
+                        settings.AVAILABLE_CODE,
+                    )
+                elif cell in self.game.used_cells:
+                    line_color, code_color = settings.USED_LINE, settings.USED_CODE
+                else:
+                    line_color, code_color = (
+                        settings.NORMAL_LINE,
+                        settings.NORMAL_CODE,
+                    )
+
+                # determine the starting pixel for each cell's rect
+                x = settings.LEFT_MARGIN + col * settings.CELL_SIZE
+                y = settings.TOP_MARGIN + row * settings.CELL_SIZE
+
+                # draw the outline for each cell
+                rect = pygame.Rect(x, y, settings.CELL_SIZE, settings.CELL_SIZE)
+                pygame.draw.rect(self.screen, line_color, rect, 2)
+
+                code = self.game.matrix.get_cell(row, col)
+                text = self.font.render(code, True, code_color)
+
+                # find center position for code in each cell
+                text_bounds = text.get_bounding_rect()
+                text_position = (
+                    rect.centerx - text_bounds.centerx,
+                    rect.centery - text_bounds.centery,
+                )
+
+                self.screen.blit(text, text_position)
