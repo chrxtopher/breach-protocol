@@ -1,6 +1,6 @@
 from engine.buffer import Buffer
 from engine.matrix import Matrix
-from engine.sequences import generate_sequences
+from engine.sequences import generate_sequences, is_sequence_complete
 
 DIFFICULTIES = {
     "easy": {
@@ -85,4 +85,20 @@ class Game:
         self._update_state()
 
     def _update_state(self) -> None:
-        pass
+        """Updates the game state to WIN or LOSS, or stays as SELECTING
+
+        WIN:
+            - all sequences have been completed
+
+        LOSS:
+            - player buffer is full, but not all sequences have been completed
+            - there are no available cells for the player to select from
+        """
+
+        if all(
+            is_sequence_complete(self.buffer.get_contents(), sequence)
+            for sequence in self.sequences
+        ):
+            self.state = "WIN"
+        elif self.buffer.is_full() or not self.get_available_cells():
+            self.state = "LOSS"
