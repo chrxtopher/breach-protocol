@@ -24,6 +24,14 @@ class BreachProtocol:
                 if event.type == pygame.QUIT:
                     pygame.quit()
                     sys.exit()
+                elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                    cell = self._cell_position(event.pos)
+                    if (
+                        cell is not None
+                        and self.game.state == "SELECTING"
+                        and cell in self.game.get_available_cells()
+                    ):
+                        self.game.select_cell(*cell)
 
             self.screen.fill(settings.BACKGROUND)
             self._draw_grid()
