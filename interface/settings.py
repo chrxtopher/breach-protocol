@@ -18,8 +18,9 @@ NORMAL_LINE = (50, 40, 20)
 NORMAL_CODE = (120, 100, 45)
 USED_LINE = (40, 40, 50)
 USED_CODE = (75, 80, 85)
+HOVER_FILL = (65, 50, 15)
 
 
 # text
 FONT_NAME = "consolas"
-FONT_SIZE = 28
+FONT_SIZE = 24
