@@ -33,6 +33,7 @@ class BreachProtocol:
     def _draw_grid(self) -> None:
         """Draws the 8x8 grid, highlighting cells the player can pick."""
         available = self.game.get_available_cells()
+        hovered = self._cell_position(pygame.mouse.get_pos())
 
         for row in range(self.game.matrix.size):
             for col in range(self.game.matrix.size):
@@ -58,6 +59,9 @@ class BreachProtocol:
 
                 # draw the outline for each cell
                 rect = pygame.Rect(x, y, settings.CELL_SIZE, settings.CELL_SIZE)
+                # fill background of a cell under the mouse if it is available
+                if cell == hovered and cell in available:
+                    pygame.draw.rect(self.screen, settings.HOVER_FILL, rect)
                 pygame.draw.rect(self.screen, line_color, rect, 2)
 
                 code = self.game.matrix.get_cell(row, col)
