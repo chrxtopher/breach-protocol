@@ -71,3 +71,20 @@ class BreachProtocol:
                 )
 
                 self.screen.blit(text, text_position)
+
+    def _cell_position(self, position: tuple[int, int]) -> tuple[int, int] | None:
+        """Returns the (row, col) position of a cell under a pixel, or
+        None if the pixel is outside the matrix grid.
+
+        Pixel location expected to come from mouse location.
+        """
+
+        x, y = position
+        col = (x - settings.LEFT_MARGIN) // settings.CELL_SIZE
+        row = (y - settings.TOP_MARGIN) // settings.CELL_SIZE
+        grid_size = self.game.matrix.size
+
+        if 0 <= row < grid_size and 0 <= col < grid_size:
+            return (row, col)
+
+        return None
