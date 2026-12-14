@@ -8,14 +8,14 @@ DIFFICULTIES = {
         "sequence_count": 2,
         "max_length": 4,
         "min_shared": 1,
-        "spare_moves": 3,
+        "spare_moves": 4,
     },
     "normal": {
         "path_length": 8,
         "sequence_count": 3,
         "max_length": 4,
         "min_shared": 2,
-        "spare_moves": 2,
+        "spare_moves": 3,
     },
     "hard": {
         "path_length": 12,
