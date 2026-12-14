@@ -47,8 +47,13 @@ class BreachProtocol:
             for col in range(self.game.matrix.size):
                 cell = (row, col)
 
-                # decide colors for grid line and code font based on availability
-                if cell in available:
+                # decide colors for grid line and code font based
+                # on availability and game state
+                if self.game.state == "WIN":
+                    line_color = code_color = settings.WIN_GREEN
+                elif self.game.state == "LOSS":
+                    line_color = code_color = settings.LOSS_RED
+                elif cell in available:
                     line_color, code_color = (
                         settings.AVAILABLE_LINE,
                         settings.AVAILABLE_CODE,
@@ -68,7 +73,11 @@ class BreachProtocol:
                 # draw the outline for each cell
                 rect = pygame.Rect(x, y, settings.CELL_SIZE, settings.CELL_SIZE)
                 # fill background of a cell under the mouse if it is available
-                if cell == hovered and cell in available:
+                if (
+                    cell == hovered
+                    and cell in available
+                    and self.game.state == "SELECTING"
+                ):
                     pygame.draw.rect(self.screen, settings.HOVER_FILL, rect)
                 pygame.draw.rect(self.screen, line_color, rect, 2)
 
