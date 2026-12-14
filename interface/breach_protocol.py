@@ -83,16 +83,7 @@ class BreachProtocol:
                 pygame.draw.rect(self.screen, line_color, rect, 2)
 
                 code = self.game.matrix.get_cell(row, col)
-                text = self.font.render(code, True, code_color)
-
-                # find center position for code in each cell
-                text_bounds = text.get_bounding_rect()
-                text_position = (
-                    rect.centerx - text_bounds.centerx,
-                    rect.centery - text_bounds.centery,
-                )
-
-                self.screen.blit(text, text_position)
+                self._blit_centered(code, rect, code_color, self.font)
 
     def _cell_position(self, position: tuple[int, int]) -> tuple[int, int] | None:
         """Returns the (row, col) position of a cell under a pixel, or
@@ -110,3 +101,15 @@ class BreachProtocol:
             return (row, col)
 
         return None
+
+
+    def _blit_centered(self, text: str, rect: pygame.Rect, color, font) -> None:
+        """Draws text centered inside a rect."""
+        text = font.render(text, True, color)
+        bounds = text.get_bounding_rect()
+        position = (
+            rect.centerx - bounds.centerx,
+            rect.centery - bounds.centery,
+        )
+        self.screen.blit(text, position)
+
