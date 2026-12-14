@@ -26,3 +26,4 @@ LOSS_RED = (255, 20, 70)
 # text
 FONT_NAME = "consolas"
 FONT_SIZE = 24
+SMALL_FONT_SIZE = 18

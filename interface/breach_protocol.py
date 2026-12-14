@@ -16,6 +16,7 @@ class BreachProtocol:
         )
         self.game = Game(difficulty)
         self.font = pygame.font.SysFont(settings.FONT_NAME, settings.FONT_SIZE)
+        self.small_font = pygame.font.SysFont(settings.FONT_NAME, settings.SMALL_FONT_SIZE)
         pygame.display.set_caption("Breach Protocol")
 
     def run(self) -> None:
