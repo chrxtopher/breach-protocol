@@ -3,6 +3,7 @@ import sys
 import pygame
 
 from engine.game import Game
+from engine.sequences import sequence_progress
 from interface import settings
 
 
@@ -16,7 +17,9 @@ class BreachProtocol:
         )
         self.game = Game(difficulty)
         self.font = pygame.font.SysFont(settings.FONT_NAME, settings.FONT_SIZE)
-        self.small_font = pygame.font.SysFont(settings.FONT_NAME, settings.SMALL_FONT_SIZE)
+        self.small_font = pygame.font.SysFont(
+            settings.FONT_NAME, settings.SMALL_FONT_SIZE
+        )
         pygame.display.set_caption("Breach Protocol")
 
     def run(self) -> None:
@@ -36,6 +39,8 @@ class BreachProtocol:
 
             self.screen.fill(settings.BACKGROUND)
             self._draw_grid()
+            self._draw_buffer()
+            self._draw_sequences()
             pygame.display.flip()
             self.clock.tick(settings.FPS)
 
@@ -85,6 +90,72 @@ class BreachProtocol:
                 code = self.game.matrix.get_cell(row, col)
                 self._blit_centered(code, rect, code_color, self.font)
 
+    def _draw_buffer(self) -> None:
+        """Draws the buffer: one slot per capacity, filled with picked codes"""
+
+        label = self.font.render("BUFFER", True, settings.LABEL_COLOR)
+        self.screen.blit(
+            label, (settings.PANEL_LEFT_MARGIN, settings.BUFFER_TOP_MARGIN)
+        )
+
+        contents = self.game.buffer.get_contents()
+        slot_top_margin = settings.BUFFER_TOP_MARGIN + 30
+
+        for i in range(self.game.buffer.capacity):
+            slot_left_margin = settings.PANEL_LEFT_MARGIN + i * (
+                settings.SLOT_SIZE + settings.SLOT_GAP
+            )
+            rect = pygame.Rect(
+                slot_left_margin,
+                slot_top_margin,
+                settings.SLOT_SIZE,
+                settings.SLOT_SIZE,
+            )
+            pygame.draw.rect(self.screen, settings.NORMAL_LINE, rect, 1)
+
+            if i < len(contents):
+                self._blit_centered(
+                    contents[i], rect, settings.AVAILABLE_CODE, self.small_font
+                )
+            else:
+                self._blit_centered("—", rect, settings.AVAILABLE_CODE, self.small_font)
+
+    def _draw_sequences(self) -> None:
+        """Draws each target sequence, coloring codes that match the buffer (in order)"""
+
+        label = self.font.render("SEQUENCES", True, settings.LABEL_COLOR)
+        self.screen.blit(
+            label, (settings.PANEL_LEFT_MARGIN, settings.SEQUENCES_TOP_MARGIN)
+        )
+
+        contents = self.game.buffer.get_contents()
+
+        for i, sequence in enumerate(self.game.sequences):
+            progress = sequence_progress(contents, sequence)
+            slot_top_margin = (
+                settings.SEQUENCES_TOP_MARGIN + 30 + i * settings.SEQUENCE_ROW_HEIGHT
+            )
+
+            for j, code in enumerate(sequence):
+                if j < progress:
+                    color = settings.MATCHED_CODE
+                elif j == progress:
+                    color = settings.AVAILABLE_CODE
+                else:
+                    color = settings.NORMAL_CODE
+
+                slot_left_margin = (
+                    settings.PANEL_LEFT_MARGIN + j * settings.SEQUENCE_COL_WIDTH
+                )
+                rect = pygame.Rect(
+                    slot_left_margin,
+                    slot_top_margin,
+                    settings.SEQUENCE_COL_WIDTH,
+                    settings.SEQUENCE_ROW_HEIGHT,
+                )
+
+                self._blit_centered(code, rect, color, self.small_font)
+
     def _cell_position(self, position: tuple[int, int]) -> tuple[int, int] | None:
         """Returns the (row, col) position of a cell under a pixel, or
         None if the pixel is outside the matrix grid.
@@ -102,7 +173,6 @@ class BreachProtocol:
 
         return None
 
-
     def _blit_centered(self, text: str, rect: pygame.Rect, color, font) -> None:
         """Draws text centered inside a rect."""
         text = font.render(text, True, color)
@@ -112,4 +182,3 @@ class BreachProtocol:
             rect.centery - bounds.centery,
         )
         self.screen.blit(text, position)
-
