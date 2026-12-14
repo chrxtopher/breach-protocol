@@ -23,6 +23,8 @@ class BreachProtocol:
         pygame.display.set_caption("Breach Protocol")
 
     def run(self) -> None:
+        """Begins the game loop."""
+
         while True:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
@@ -46,6 +48,7 @@ class BreachProtocol:
 
     def _draw_grid(self) -> None:
         """Draws the 8x8 grid, highlighting cells the player can pick."""
+
         available = self.game.get_available_cells()
         hovered = self._cell_position(pygame.mouse.get_pos())
 
@@ -53,7 +56,7 @@ class BreachProtocol:
             for col in range(self.game.matrix.size):
                 cell = (row, col)
 
-                # decide colors for grid line and code font based
+                # decide colors for grid line and code text based
                 # on availability and game state
                 if self.game.state == "WIN":
                     line_color = code_color = settings.WIN_GREEN
@@ -76,22 +79,23 @@ class BreachProtocol:
                 x = settings.LEFT_MARGIN + col * settings.CELL_SIZE
                 y = settings.TOP_MARGIN + row * settings.CELL_SIZE
 
-                # draw the outline for each cell
                 rect = pygame.Rect(x, y, settings.CELL_SIZE, settings.CELL_SIZE)
-                # fill background of a cell under the mouse if it is available
+
+                # fill background of a cell positioned under the mouse, if it is available
                 if (
                     cell == hovered
                     and cell in available
                     and self.game.state == "SELECTING"
                 ):
                     pygame.draw.rect(self.screen, settings.HOVER_FILL, rect)
+
                 pygame.draw.rect(self.screen, line_color, rect, 2)
 
                 code = self.game.matrix.get_cell(row, col)
                 self._blit_centered(code, rect, code_color, self.font)
 
     def _draw_buffer(self) -> None:
-        """Draws the buffer: one slot per capacity, filled with picked codes"""
+        """Draws the buffer: one slot per capacity, filled with picked codes."""
 
         label = self.font.render("BUFFER", True, settings.LABEL_COLOR)
         self.screen.blit(
@@ -99,15 +103,15 @@ class BreachProtocol:
         )
 
         contents = self.game.buffer.get_contents()
-        slot_top_margin = settings.BUFFER_TOP_MARGIN + 30
+        slot_y = settings.BUFFER_TOP_MARGIN + settings.LABEL_GAP
 
         for i in range(self.game.buffer.capacity):
-            slot_left_margin = settings.PANEL_LEFT_MARGIN + i * (
+            slot_x = settings.PANEL_LEFT_MARGIN + i * (
                 settings.SLOT_SIZE + settings.SLOT_GAP
             )
             rect = pygame.Rect(
-                slot_left_margin,
-                slot_top_margin,
+                slot_x,
+                slot_y,
                 settings.SLOT_SIZE,
                 settings.SLOT_SIZE,
             )
@@ -121,7 +125,7 @@ class BreachProtocol:
                 self._blit_centered("—", rect, settings.AVAILABLE_CODE, self.small_font)
 
     def _draw_sequences(self) -> None:
-        """Draws each target sequence, coloring codes that match the buffer (in order)"""
+        """Draws each target sequence, coloring codes that match the buffer (in order)."""
 
         label = self.font.render("SEQUENCES", True, settings.LABEL_COLOR)
         self.screen.blit(
@@ -132,8 +136,10 @@ class BreachProtocol:
 
         for i, sequence in enumerate(self.game.sequences):
             progress = sequence_progress(contents, sequence)
-            slot_top_margin = (
-                settings.SEQUENCES_TOP_MARGIN + 30 + i * settings.SEQUENCE_ROW_HEIGHT
+            slot_y = (
+                settings.SEQUENCES_TOP_MARGIN
+                + settings.LABEL_GAP
+                + i * settings.SEQUENCE_ROW_HEIGHT
             )
 
             for j, code in enumerate(sequence):
@@ -144,12 +150,10 @@ class BreachProtocol:
                 else:
                     color = settings.NORMAL_CODE
 
-                slot_left_margin = (
-                    settings.PANEL_LEFT_MARGIN + j * settings.SEQUENCE_COL_WIDTH
-                )
+                slot_x = settings.PANEL_LEFT_MARGIN + j * settings.SEQUENCE_COL_WIDTH
                 rect = pygame.Rect(
-                    slot_left_margin,
-                    slot_top_margin,
+                    slot_x,
+                    slot_y,
                     settings.SEQUENCE_COL_WIDTH,
                     settings.SEQUENCE_ROW_HEIGHT,
                 )
@@ -175,10 +179,11 @@ class BreachProtocol:
 
     def _blit_centered(self, text: str, rect: pygame.Rect, color, font) -> None:
         """Draws text centered inside a rect."""
-        text = font.render(text, True, color)
-        bounds = text.get_bounding_rect()
+
+        text_image = font.render(text, True, color)
+        bounds = text_image.get_bounding_rect()
         position = (
             rect.centerx - bounds.centerx,
             rect.centery - bounds.centery,
         )
-        self.screen.blit(text, position)
+        self.screen.blit(text_image, position)
