@@ -2,7 +2,7 @@ import sys
 
 import pygame
 
-from engine.game import Game
+from engine.game import Game, GameState
 from engine.sequences import sequence_progress
 from interface import settings
 
@@ -34,7 +34,7 @@ class BreachProtocol:
                     cell = self._cell_position(event.pos)
                     if (
                         cell is not None
-                        and self.game.state == "SELECTING"
+                        and self.game.state == GameState.SELECTING
                         and cell in self.game.get_available_cells()
                     ):
                         self.game.select_cell(*cell)
@@ -58,9 +58,9 @@ class BreachProtocol:
 
                 # decide colors for grid line and code text based
                 # on availability and game state
-                if self.game.state == "WIN":
+                if self.game.state == GameState.WIN:
                     line_color = code_color = settings.WIN_GREEN
-                elif self.game.state == "LOSS":
+                elif self.game.state == GameState.LOSS:
                     line_color = code_color = settings.LOSS_RED
                 elif cell in available:
                     line_color, code_color = (
@@ -85,7 +85,7 @@ class BreachProtocol:
                 if (
                     cell == hovered
                     and cell in available
-                    and self.game.state == "SELECTING"
+                    and self.game.state == GameState.SELECTING
                 ):
                     pygame.draw.rect(self.screen, settings.HOVER_FILL, rect)
 

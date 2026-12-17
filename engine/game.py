@@ -1,3 +1,5 @@
+from enum import Enum
+
 from engine.buffer import Buffer
 from engine.matrix import Matrix
 from engine.sequences import generate_sequences, is_sequence_complete
@@ -27,12 +29,18 @@ DIFFICULTIES = {
 }
 
 
+class GameState(Enum):
+    WIN = "WIN"
+    LOSS = "LOSS"
+    SELECTING = "SELECTING"
+
+
 class Game:
     def __init__(self, difficulty: str = "normal") -> None:
         settings = DIFFICULTIES[difficulty]
         self.matrix = Matrix()
         self.buffer = Buffer(settings["path_length"] + settings["spare_moves"])
-        self.state = "SELECTING"
+        self.state = GameState.SELECTING
         self.used_cells = set()
         self.selecting_row = True
         self.line_index = 0
@@ -66,10 +74,10 @@ class Game:
         Inverts row/column selection and updates the game state.
 
         Raises:
-            ValueError: If the game state is not "SELECTING", the player cannot select cells.
+            ValueError: If the game state is not GameState.SELECTING, the player cannot select cells.
             ValueError: If the player's selection has already been used.
         """
-        if self.state != "SELECTING":
+        if self.state != GameState.SELECTING:
             raise ValueError("Invalid state - player is not selecting")
         if (row, col) not in self.get_available_cells():
             raise ValueError(f"This cell is not available - ({row}, {col})")
@@ -99,6 +107,6 @@ class Game:
             is_sequence_complete(self.buffer.get_contents(), sequence)
             for sequence in self.sequences
         ):
-            self.state = "WIN"
+            self.state = GameState.WIN
         elif self.buffer.is_full() or not self.get_available_cells():
-            self.state = "LOSS"
+            self.state = GameState.LOSS
