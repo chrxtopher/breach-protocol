@@ -1,4 +1,4 @@
-# Breach Protocol
+# HexTrace
 
 A grid-hacking puzzle game written in Python, inspired by the Breach Protocol minigame from Cyberpunk 2077. It runs in its own window using [pygame-ce](https://pyga.me/).
 
@@ -107,19 +107,19 @@ Keeping the rules separate from the display makes the logic easy to test, and me
 2. Find this line inside `main()`:
 
    ```python
-   bp = BreachProtocol()
+   ht = HexTrace()
    ```
 
 3. Put the difficulty you want, in quotes, between the parentheses:
 
    ```python
-   bp = BreachProtocol("hard")
+   ht = HexTrace("hard")
    ```
 
    The options are `"easy"`, `"normal"`, and `"hard"`, written in lowercase.
 4. Save the file and start the game as usual with `python main.py`.
 
-To go back to the default, change the line back to `BreachProtocol()`. If you misspell the difficulty, the game won't open and you'll see a `KeyError` in the terminal, which just means that name isn't one of the three options.
+To go back to the default, change the line back to `HexTrace()`. If you misspell the difficulty, the game won't open and you'll see a `KeyError` in the terminal, which just means that name isn't one of the three options.
 
 ## Coming soon
 
@@ -129,3 +129,7 @@ This project is still a work in progress. Here's what's planned next:
 - Difficulty selection
 - Timer
 - Sound and visual polish
+
+## Credits
+
+HexTrace is an unofficial fan project inspired by the hacking minigame in Cyberpunk 2077. It is not affiliated with or endorsed by CD Projekt.

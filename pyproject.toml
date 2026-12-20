@@ -1,7 +1,7 @@
 [project]
-name = "breach-protocol"
+name = "hextrace"
 version = "0.1.0a1"
-description = "A grid-hacking puzzle game, inspired by Cyberpunk 2077's Breach Protocol minigame."
+description = "A grid-hacking puzzle game."
 requires-python = ">=3.12"
 
 [tool.pytest.ini_options]
