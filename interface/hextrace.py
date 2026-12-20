@@ -7,7 +7,7 @@ from engine.sequences import sequence_progress
 from interface import settings
 
 
-class BreachProtocol:
+class HexTrace:
     def __init__(self, difficulty: str = "normal") -> None:
         pygame.init()
         self.difficulty = difficulty
@@ -20,7 +20,7 @@ class BreachProtocol:
         self.small_font = pygame.font.SysFont(
             settings.FONT_NAME, settings.SMALL_FONT_SIZE
         )
-        pygame.display.set_caption("Breach Protocol")
+        pygame.display.set_caption("HexTrace")
 
     def run(self) -> None:
         """Begins the game loop."""

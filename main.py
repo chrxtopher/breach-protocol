@@ -1,9 +1,9 @@
-from interface.breach_protocol import BreachProtocol
+from interface.hextrace import HexTrace
 
 
 def main():
-    bp = BreachProtocol()
-    bp.run()
+    ht = HexTrace()
+    ht.run()
 
 
 if __name__ == "__main__":
