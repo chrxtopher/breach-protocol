@@ -44,7 +44,7 @@ class TestGameInit:
 
     def test_invalid_difficulty_raises_error(self) -> None:
         """An unknown difficulty name raises an error"""
-        with pytest.raises(KeyError):
+        with pytest.raises(ValueError):
             Game("invalid")
 
 

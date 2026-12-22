@@ -37,6 +37,10 @@ class GameState(Enum):
 
 class Game:
     def __init__(self, difficulty: str = "normal") -> None:
+        if difficulty not in DIFFICULTIES:
+            raise ValueError(
+                f"Invalid difficulty: '{difficulty}'. Must be one of {list(DIFFICULTIES)}"
+            )
         settings = DIFFICULTIES[difficulty]
         self.matrix = Matrix()
         self.buffer = Buffer(settings["path_length"] + settings["spare_moves"])
