@@ -43,11 +43,7 @@ class Game:
             )
         settings = DIFFICULTIES[difficulty]
         self.matrix = Matrix()
-        self.buffer = Buffer(settings["path_length"] + settings["spare_moves"])
-        self.state = GameState.SELECTING
-        self.used_cells = set()
-        self.selecting_row = True
-        self.line_index = 0
+        self.buffer_capacity = settings["path_length"] + settings["spare_moves"]
         self.sequences = generate_sequences(
             self.matrix,
             settings["path_length"],
@@ -55,6 +51,23 @@ class Game:
             settings["max_length"],
             settings["min_shared"],
         )
+        self.reset_game()
+
+    # noinspection PyAttributeOutsideInit
+    def reset_game(self) -> None:
+        """Restarts the round on the same board.
+
+        Called by __init__, so a new game starts from these same values.
+
+        Keeps the matrix and sequences, but empties the buffer and used cells,
+        returns selection to row 0, and sets the state back to SELECTING.
+        """
+
+        self.buffer = Buffer(self.buffer_capacity)
+        self.used_cells = set()
+        self.state = GameState.SELECTING
+        self.selecting_row = True
+        self.line_index = 0
 
     def get_available_cells(self) -> list[tuple[int, int]]:
         """Returns a list of valid cell coordinates that the player can choose from.
