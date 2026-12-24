@@ -1,6 +1,6 @@
 [project]
 name = "hextrace"
-version = "0.1.0a1"
+version = "0.1.0a2"
 description = "A grid-hacking puzzle game."
 requires-python = ">=3.12"
 
