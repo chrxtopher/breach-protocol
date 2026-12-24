@@ -167,3 +167,57 @@ class TestUpdateState:
         game.select_cell(3, 5)
         assert game.buffer.is_full()
         assert game.state == GameState.WIN
+
+
+class TestResetGame:
+    def test_reset_restores_starting_values(self) -> None:
+        """Resetting a finished game puts every starting value back"""
+        game = _make_test_game()
+        game.select_cell(0, 0)
+        game.select_cell(3, 0)
+        game.select_cell(3, 5)
+        game.reset_game()
+        assert game.state == GameState.SELECTING
+        assert game.selecting_row
+        assert game.line_index == 0
+        assert not game.used_cells
+        assert not game.buffer.get_contents()
+
+    def test_reset_keeps_the_same_board(self) -> None:
+        """Resetting keeps the same grid and sequences"""
+        game = _make_test_game()
+        grid = game.matrix.get_grid()
+        sequences = [list(sequence) for sequence in game.sequences]
+        game.select_cell(0, 0)
+        game.reset_game()
+        assert game.matrix.get_grid() == grid
+        assert game.sequences == sequences
+
+    def test_reset_buffer_keeps_its_capacity(self) -> None:
+        """The new empty buffer has the same capacity as before"""
+        for difficulty in DIFFICULTIES:
+            game = Game(difficulty)
+            capacity = game.buffer.capacity
+            game.select_cell(*game.get_available_cells()[0])
+            game.reset_game()
+            assert game.buffer.capacity == capacity
+
+    def test_reset_after_loss_allows_selecting_again(self) -> None:
+        """A lost game can be picked from again after a reset"""
+        game = _make_test_game()
+        game.used_cells = {(row, 0) for row in range(1, game.matrix.size)}
+        game.select_cell(0, 0)  # nothing left in column 0, so this loses
+        assert game.state == GameState.LOSS
+        game.reset_game()
+        game.select_cell(0, 1)  # would raise ValueError if the game were still over
+        assert game.buffer.get_contents() == ["00"]
+
+    def test_winning_path_wins_again_after_reset(self) -> None:
+        """The same winning path wins a second time after a reset"""
+        game = _make_test_game()
+        for _ in range(2):
+            game.select_cell(0, 0)
+            game.select_cell(3, 0)
+            game.select_cell(3, 5)
+            assert game.state == GameState.WIN
+            game.reset_game()
